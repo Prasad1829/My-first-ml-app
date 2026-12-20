@@ -1,192 +1,225 @@
-#importing requried modules
-import streamlit as st
-import numpy as np
-from sklearn.preprocessing import StandardScaler
+from html import escape
+from pathlib import Path
+
 import joblib
-import base64
 import pandas as pd
+import streamlit as st
 
-st.set_page_config(layout="wide") #interface layout
 
+st.set_page_config(page_title="RatePredictr | Restaurant Rating Prediction", page_icon="⭐", layout="wide")
 
-#applying stylings for buttons and containers
-st.markdown(
-    """
+st.html("""
 <style>
-.stheader {
-    background: rgba(255, 255, 255, 0.1);
-    padding: 20px;
-    border-radius: 15px;
-    text-align: center;
-    color: #FF6347;
-    font-family: 'Segoe UI', sans-serif;
-    margin-bottom: 30px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-.stheader h1 {
-    font-size: 42px;
-    margin-bottom: 10px;
-    color: #FBE4D8;
-}
-
-.stheader p {
-    font-size: 18px;
-    color: #DFB6B2;
-}
-
-/* FORM ELEMENTS */
-div[data-testid="stTextInput"] input,
-div[data-testid="stNumberInput"] input,
-div[data-testid="stSelectbox"] {
-    background-color: rgba(7, 41, 121, 0.356);
-    border: 1px solid yellow;
-    border-radius: 10px;
-    color: white;
-    padding: 10px;
-}
-
-/* Dropdown text color fix */
-div[data-testid="stSelectbox"] label {
-    color: #DFB6B2;
-}
-
-/* BUTTON STYLING */
-.stButton>button {
-    background: #FBE4D8; 
-    backdrop-filter: blur(10px);
-    color: #020100;
-    font-size: 18px;
-    border-radius: 20px;
-    padding: 10px 20px;
-    border: 1px solid rgb(0, 0, 0);
-    transition: 0.3s;
-}
-
-.stButton>button:hover {
-    background: #2B124C;
-    color: #DFB6B2;
-    transform: scale(1.05);
-}
-
-/* SALAAR THEME BACKGROUND */
 .stApp {
-    background: linear-gradient(
-        160deg, 
-        #0F0F0F 0%,     
-        #1A1A1A 20%,    
-        #2F3C4D 40%,    
-        #4C5C68 65%,    
-        #6A7D8C 85%,    
-        #A0B5C6 100%    
-    );
-    min-height: 100vh;
-    padding: 40px;
-    font-family: 'Poppins', sans-serif;
+  --rp-text: #162031; --rp-muted: #4b5769; --rp-border: #dce1e9;
+  color:var(--rp-text);
+  background:radial-gradient(ellipse at 50% 5%,#fff 0%,#f1f4f8 67%,#e7ecf2 100%);
 }
-
-/* GLASS EFFECT CONTAINER */
-.blur-container {
-    background: #d0d4debe; 
-    backdrop-filter: blur(15px); 
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 10px 10px 10px #FFFFFF;
-    margin-bottom: 20px;
-    border: 10px solid rgba(255, 255, 255, 0.1);
+[data-testid="stHeader"] {background:transparent}
+[data-testid="stMainBlockContainer"] {max-width:1160px;padding:3.5rem 1.25rem 2.4rem}
+.rp-header {
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.85rem 1.2rem;background:#fff;border:1px solid var(--rp-border);
+  border-radius:16px;box-shadow:0 8px 24px #2338570a;
 }
-
-/* OPTIONAL OVERLAY EFFECT */
-.blur-overlay {
-    backdrop-filter: blur(20px);
-    background: rgba(255, 255, 255, 0.02);
-    border-radius: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    padding: 30px;
+.rp-brand {display:flex;align-items:center;gap:.6rem;font-size:1.17rem;font-weight:780;letter-spacing:-.04em}
+.rp-logo {display:grid;place-items:center;width:30px;height:30px;color:white;border-radius:8px;
+  background:linear-gradient(135deg,#6955ce,#ed9263);font-size:1.05rem}
+.rp-nav {display:flex;gap:1.3rem;font-size:.86rem}
+.rp-nav a {color:#364254;text-decoration:none}
+.rp-nav a:hover,.rp-nav a:focus-visible {text-decoration:underline}
+.st-key-rp_form,.st-key-rp_results {background:#fff!important;border:1px solid var(--rp-border)!important;
+  border-radius:16px!important;padding:1.2rem!important;box-shadow:0 2px 4px #27364e0c,0 10px 30px #31496708}
+.rp-title {margin:0!important;padding:0!important;color:#111b2d!important;
+  font-size:clamp(1.4rem,3vw,1.85rem)!important;letter-spacing:-.04em;line-height:1.2}
+.rp-subtitle {color:var(--rp-muted);font-size:.93rem;margin:.25rem 0 .5rem}
+.st-key-rp_form [data-testid="stWidgetLabel"] p {color:#182335;font-weight:630}
+.st-key-rp_form [data-testid="stNumberInput"] input {background:#fff;color:#182335}
+.st-key-rp_form [data-testid="stSlider"] [data-testid="stSliderThumbValue"],
+.st-key-rp_form [data-testid="stSlider"] [data-testid="stSliderTickBarMin"],
+.st-key-rp_form [data-testid="stSlider"] [data-testid="stSliderTickBarMax"] {color:#536078}
+.st-key-rp_form [role="slider"] {background:#6a54d4;border-color:#6a54d4}
+.st-key-rp_form [data-testid="stNumberInput"] svg {color:#27344a}
+.st-key-rp_form [data-baseweb="input"] {background:#fff;border-color:#c9d1dc}
+.st-key-rp_form [data-testid="stNumberInput"] button {background:#f5f6f9;color:#27344a}
+.st-key-rp_form [data-testid="stSegmentedControl"] button {
+  color:#243249; background:#f0f2f6; border-color:#dce1e9; min-height:2.25rem;
 }
-.prediction-box {
- background: linear-gradient(135deg, #1a1a1a, #2b2b2b, #f0c420aa, #1a1a1a);
-    color: #101010;
-    border: 2px solid #39ff14;
-    text-shadow: 1px 1px 3px #ffffff88;
-    box-shadow: 0 0 12px #39ff1499;
-    text-align: center;
-    font-size: 24px;
-    font-weight: bold;
-    padding: 15px;
-    margin-top: 20px;
-    border-radius: 12px;
+.st-key-rp_form [data-testid="stSegmentedControl"] button[aria-pressed="true"],
+.st-key-rp_form [data-testid="stSegmentedControl"] button[aria-selected="true"] {
+  background:#fff;color:#30218b;border-color:#9789dd;box-shadow:0 1px 4px #28235320;
 }
- 
+.st-key-rp_delivery [data-testid="stSegmentedControl"] button[aria-pressed="true"],
+.st-key-rp_delivery [data-testid="stSegmentedControl"] button[aria-selected="true"]{
+  background:#d3f3e6;color:#075e48;border-color:#68bfab;
+}
+.st-key-rp_predict button {
+  min-height:2.75rem;color:#fff!important;background:linear-gradient(100deg,#5345c7,#6750dc)!important;
+  border:1px solid #6650d5!important;border-radius:10px!important;font-weight:720;
+  box-shadow:0 0 0 2px #f2b29b,0 5px 14px #5846c128;
+}
+.st-key-rp_predict button:hover {filter:brightness(1.09)}
+.st-key-rp_form :is(button,input):focus-visible,.rp-nav a:focus-visible {outline:2px solid #6a55d2;outline-offset:2px}
+.rp-score {
+  display:flex;align-items:center;justify-content:space-between;gap:.65rem;min-height:118px;
+  padding:1rem;background:linear-gradient(120deg,#fff0eb,#fff8e7);border:1px solid #efc4a9;
+  border-radius:13px;box-shadow:0 3px 8px #78431d16
+}
+.rp-score-number {font-size:2rem;line-height:1.1;font-weight:800;letter-spacing:-.05em;color:#142035}
+.rp-score-number small {font-size:.88rem;font-weight:600;letter-spacing:0;color:#5d5260}
+.rp-score-label {color:#514353;font-size:.83rem;margin-top:.34rem;line-height:1.35}
+.rp-gauge {flex:0 0 72px;display:grid;justify-items:center;gap:.15rem}
+.rp-gauge svg {width:72px;height:41px;display:block}
+.rp-stars {color:#9c520d;font-size:.78rem;letter-spacing:.06em;white-space:nowrap}
+.rp-summary {display:grid;gap:.5rem;margin-top:.95rem}
+.rp-row,.rp-insights {border:1px solid #e0e4ec;border-radius:10px;background:#f7f8fb;padding:.67rem .78rem;color:#253147}
+.rp-row {display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.88rem}
+.rp-pill {background:#e7eaf1;color:#334051;padding:.15rem .55rem;border-radius:99px;font-size:.75rem;white-space:nowrap}
+.rp-pill.is-green {background:#d4f1e6;color:#07563b}
+.rp-pill.is-amber {background:#ffefc8;color:#704700}
+.rp-insights {margin-top:.95rem;font-size:.86rem}
+.rp-insights h3 {color:#182335;font-size:.96rem;margin:0 0 .35rem;padding:0}
+.rp-insights .rp-row {padding:.4rem 0;background:none;border:0;border-bottom:1px solid #e0e4ec;border-radius:0}
+.rp-up {color:#075f49}.rp-down {color:#9c2140}
+.rp-help {margin:.55rem 0 0;color:#526174;font-size:.76rem;line-height:1.38}
+.rp-footer {color:#526174;font-size:.82rem;border-top:1px solid var(--rp-border);padding:.9rem .15rem 0;margin-top:.3rem}
+.rp-footer strong {color:#2b3649}
+@media(max-width:760px) {
+  [data-testid="stMainBlockContainer"] {padding:2.6rem .8rem 1.25rem}
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-rp_results) {flex-wrap:wrap!important}
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-rp_results) > [data-testid="stColumn"] {flex:1 1 100%!important;width:100%!important}
+  .rp-header {padding:.7rem .8rem}.rp-nav {gap:.65rem}.st-key-rp_form,.st-key-rp_results {padding:.85rem!important}
+}
+@media(max-width:410px) {.rp-nav a:first-child{display:none}.rp-brand{font-size:1.05rem}}
 </style>
-    """,
-    unsafe_allow_html=True
-)
-st.markdown("""
-<div class="header">
-    <h1>Restaurant Rating Prediction App</h1>
-    <p>This helps you to predict a restaurant review</p>
-</div>
-""", unsafe_allow_html=True)
+""")
+
+FEATURES = ["Average Cost for two", "Has Table booking", "Has Online delivery", "Price range"]
+TIERS = {1: "Budget", 2: "Moderate", 3: "Premium", 4: "Luxury"}
+APP_DIR = Path(__file__).resolve().parent
 
 
-#setting custom background 
-def set_background(image_path):
-    with open(image_path, "rb") as image_file:
-        encode = base64.b64encode(image_file.read()).decode()
-    background = f"""
-    <style>
-    .stApp{{
-    background-image:url("data:image/png;base64,{encode}");
-    background-size:cover;
-    background-position:center;
-    background-repeat:no-repeat;
-    }}
-    </style>
+@st.cache_resource
+def load_assets():
+    return joblib.load(APP_DIR / "Restaurant_rating.pkl"), joblib.load(APP_DIR / "Rating_predict.pkl")
+
+
+def predict_rows(rows):
+    scaler, model = load_assets()
+    frame = pd.DataFrame(rows, columns=FEATURES)
+    return [float(value) for value in model.predict(scaler.transform(frame))]
+
+
+def rating_label(score):
+    if score < 2.5:
+        return "Bad"
+    if score < 3.5:
+        return "Average"
+    if score < 4.0:
+        return "Good"
+    return "Excellent"
+
+
+def sync_slider():
+    st.session_state.rp_slider = min(5000, max(50, st.session_state.rp_cost))
+
+
+def sync_cost():
+    st.session_state.rp_cost = st.session_state.rp_slider
+
+
+def gauge(score):
+    import math
+
+    fraction = 0 if score is None else max(0, min(1, score / 5))
+    angle = math.pi * (1 - fraction)
+    nx, ny = 44 + 31 * math.cos(angle), 44 - 31 * math.sin(angle)
+    stars = "" if score is None else "★" * round(fraction * 5) + "☆" * (5 - round(fraction * 5))
+    return f"""
+    <div class="rp-gauge" aria-hidden="true">
+      <svg viewBox="0 0 88 50" focusable="false">
+        <defs><linearGradient id="rp-scale"><stop stop-color="#6652ce"/><stop offset="1" stop-color="#e89251"/></linearGradient></defs>
+        <path d="M8 44a36 36 0 0 1 72 0" fill="none" stroke="#dedce5" stroke-width="8" stroke-linecap="round"/>
+        <path d="M8 44a36 36 0 0 1 72 0" pathLength="100" fill="none" stroke="url(#rp-scale)"
+          stroke-width="8" stroke-linecap="round" stroke-dasharray="{fraction*100:.2f} 100" opacity="{1 if score is not None else 0}"/>
+        <line x1="44" y1="44" x2="{nx:.2f}" y2="{ny:.2f}" stroke="#6551b8" stroke-width="4" stroke-linecap="round" opacity="{1 if score is not None else 0}"/>
+      </svg><span class="rp-stars">{stars}</span>
+    </div>
     """
-    st.markdown(background, unsafe_allow_html=True)
-
-#loading models
-
-scaler = joblib.load("Restaurant_rating.pkl")
-
-model = joblib.load("Rating_predict.pkl")
 
 
-st.divider()
-
-# Input fields
-average_cost = st.number_input(" 👥 Average Cost for Two", min_value=50, max_value=999999999, value=500)
-table_booking = st.selectbox(" 🥢Table Booking Available?", ["Yes", "No"])
-online_delivery = st.selectbox(" 🚚 Online Delivery Available?", ["Yes", "No"])
-price_range = st.selectbox(" 💸Price Range (1-4)", [1, 2, 3, 4])
+def insight_row(label, delta):
+    direction = "rp-up" if delta >= 0 else "rp-down"
+    return f'<div class="rp-row"><span>{escape(label)}</span><strong class="{direction}">{delta:+.2f}</strong></div>'
 
 
-model = joblib.load("Rating_predict.pkl")
+st.html("""
+<div class="rp-header">
+  <div class="rp-brand"><span class="rp-logo" aria-hidden="true">✦</span>RatePredictr</div>
+  <nav class="rp-nav" aria-label="App sections">
+    <a href="#prediction-tool">Prediction Tool</a><a href="#about-prediction">How it works</a>
+  </nav>
+</div>
+""")
 
-#converting "yes/no" to binary 
-# Convert inputs once and prepare scaled features
-booking_status = 1 if table_booking == "Yes" else 0
-delivery_status = 1 if online_delivery == "Yes" else 0
-feature_names = ['Average Cost for two', 'Has Table booking', 'Has Online delivery', 'Price range']
-input_df = pd.DataFrame([[average_cost, booking_status, delivery_status, price_range]], columns=feature_names)
-scaled_features = scaler.transform(input_df)
+left, right = st.columns([2, 1], gap="medium")
+with left:
+    with st.container(border=True, key="rp_form"):
+        st.html("""
+        <h1 class="rp-title" id="prediction-tool">Restaurant Rating Prediction</h1>
+        <p class="rp-subtitle">Estimate a restaurant’s rating from four details.</p>
+        """)
+        if "rp_cost" not in st.session_state:
+            st.session_state.rp_cost = 500
+            st.session_state.rp_slider = 500
+        cost = st.number_input("Average Cost for Two (₹)", min_value=50, max_value=999999999,
+                               step=50, key="rp_cost", on_change=sync_slider)
+        st.slider("Quick cost adjustment (₹50–₹5,000)", min_value=50, max_value=5000, step=1,
+                  key="rp_slider", on_change=sync_cost)
+        booking = st.segmented_control("Table Booking Available?", ["Yes", "No"], default="No",
+                                       required=True, width="stretch", key="rp_booking")
+        delivery = st.segmented_control("Online Delivery Available?", ["Yes", "No"], default="Yes",
+                                        required=True, width="stretch", key="rp_delivery")
+        tier = st.segmented_control("Price Range (1–4)", [1, 2, 3, 4], default=2,
+                                    required=True, width="stretch", key="rp_tier")
+        st.html(f'<p class="rp-subtitle">{TIERS[tier]} price tier</p>')
+        inputs = (int(cost), int(booking == "Yes"), int(delivery == "Yes"), int(tier))
+        if st.button("Predict Rating", type="primary", width="stretch", key="rp_predict"):
+            cheaper = max(50, round(cost * .75))
+            rows = [inputs, (inputs[0], inputs[1], 1 - inputs[2], inputs[3]),
+                    (cheaper, inputs[1], inputs[2], inputs[3])]
+            score, delivery_alt, cost_alt = predict_rows(rows)
+            st.session_state.rp_prediction = (inputs, score, delivery_alt - score, cost_alt - score, cheaper)
 
-# Button
-predictbutton = st.button("Review")
-st.divider()
+with right:
+    with st.container(border=True, key="rp_results"):
+        result = st.session_state.get("rp_prediction")
+        current = result is not None and result[0] == inputs
+        score = result[1] if current else None
+        headline = f'{score:.1f} <small>/ 5</small>' if current else "No rating yet"
+        message = f"Predicted rating · {rating_label(score)}" if current else (
+            "Inputs changed. Predict again to refresh." if result is not None else "Fill in the form and select Predict Rating.")
+        st.html(f"""
+        <section class="rp-score" aria-label="Prediction result" aria-live="polite">
+          <div><div class="rp-score-number">{headline}</div><div class="rp-score-label">{message}</div></div>
+          {gauge(score)}
+        </section>
+        <div class="rp-summary" aria-label="Selected inputs">
+          <div class="rp-row"><span>Cost Tier</span><span class="rp-pill is-amber">{TIERS[tier]}</span></div>
+          <div class="rp-row"><span>Delivery</span><span class="rp-pill {'is-green' if delivery == 'Yes' else ''}">{'Active' if delivery == 'Yes' else 'Not Available'}</span></div>
+          <div class="rp-row"><span>Booking</span><span class="rp-pill {'is-green' if booking == 'Yes' else ''}">{'Available' if booking == 'Yes' else 'Not Available'}</span></div>
+        </div>
+        """)
+        if current:
+            delivery_case = "If delivery were off" if delivery == "Yes" else "If delivery were on"
+            cost_row = insight_row(f"If cost were ₹{result[4]:,}", result[3]) if result[4] != cost else ""
+            insights = insight_row(delivery_case, result[2]) + cost_row
+            help_text = "Change in the model estimate when one input changes. This does not establish cause and effect."
+        else:
+            insights = ""
+            help_text = "Run a prediction to see how changing one input affects the model estimate."
+        st.html(f'<section class="rp-insights"><h3>Prediction Insights</h3>{insights}<p class="rp-help">{help_text}</p></section>')
 
-if predictbutton:
-    st.balloons()# applying now effect
-
-    # categorizing the predicting rating
-    prediction = model.predict(scaled_features)
-    if prediction < 2.5:
-        st.markdown('<div class="prediction-box bad">Bad</div>', unsafe_allow_html=True)
-    elif prediction < 3.5:
-        st.markdown('<div class="prediction-box avg">Average</div>', unsafe_allow_html=True)
-    elif prediction < 4.0:
-        st.markdown('<div class="prediction-box good">Good</div>', unsafe_allow_html=True)
-    else:
-        st.markdown('<div class="prediction-box excellent">Excellent</div>', unsafe_allow_html=True)
-
+st.html("""
+<div class="rp-footer" id="about-prediction"><strong>How it works:</strong> The existing restaurant rating model uses average cost, table booking, online delivery, and price tier to estimate a rating out of 5.</div>
+""")
