@@ -91,6 +91,65 @@ st.html("""
   .rp-header {padding:.7rem .8rem}.rp-nav {gap:.65rem}.st-key-rp_form,.st-key-rp_results {padding:.85rem!important}
 }
 @media(max-width:410px) {.rp-nav a:first-child{display:none}.rp-brand{font-size:1.05rem}}
+
+/* The dining-room palette applies to the page and the native Streamlit controls. */
+.stApp {
+  --rp-text:#27211e;--rp-muted:#5b534e;--rp-border:#e7ded5;--rp-wine:#48242b;--rp-clay:#a54c3c;
+  color:var(--rp-text);
+  background:radial-gradient(ellipse at 82% 5%,#f7e5d5 0%,transparent 43%),linear-gradient(136deg,#fbf9f5 28%,#f1e9df 100%);
+}
+[data-testid="stMainBlockContainer"] {max-width:1120px;padding-top:3.4rem}
+.rp-header {min-height:57px;background:#fffcf7;border-radius:12px;padding:.65rem 1.15rem;box-shadow:none}
+.rp-brand {color:var(--rp-wine);letter-spacing:-.045em;gap:.65rem}
+.rp-logo {background:#a54c3c;width:31px;height:31px;border-radius:50%;position:relative}
+.rp-logo i {width:18px;height:18px;border:1px solid #ffe7cc;border-radius:50%;position:absolute;inset:6.5px}
+.rp-logo i:after {content:"";position:absolute;inset:3px;border:1px solid #ffe7cc;border-radius:50%}
+.rp-nav a {color:#51443f}
+.rp-nav a[aria-current] {background:#f3e6de;color:#66342d;padding:.28rem .55rem;border-radius:5px;font-weight:700}
+.st-key-rp_form,.st-key-rp_results {background:#fffcf7!important;border-radius:14px!important;padding:1.18rem!important;
+ box-shadow:0 12px 28px #492a2410!important}
+.rp-intro {position:relative;isolation:isolate;overflow:hidden;background:#48242b;border-radius:9px;padding:1.2rem 1.25rem 1.1rem;color:#fff9f1}
+.rp-intro:after {content:"";position:absolute;z-index:-1;inset:0;background:repeating-radial-gradient(circle at 91% 116%,transparent 0 20px,#fbbf9235 21px 22px,transparent 23px 34px);pointer-events:none}
+.rp-intro .rp-title {font-family:Georgia,serif;letter-spacing:-.035em;font-weight:normal;font-size:clamp(1.8rem,4vw,2.75rem)!important;color:#fff9f1!important;line-height:1.02}
+.rp-intro .rp-subtitle {color:#f6dacf;font-size:.86rem;margin:.55rem 0 0}
+.st-key-rp_form [data-testid="stWidgetLabel"] p {color:#33231e}
+.st-key-rp_form [data-testid="stNumberInput"] input,
+.st-key-rp_form [data-testid="stNumberInput"] button {background:#fcf5ee!important;color:#33231e!important}
+.st-key-rp_form [data-testid="stNumberInput"] [data-baseweb="input"] {background:#fcf5ee!important;border-color:#d9c6b7!important}
+.st-key-rp_form [role="slider"] {background:#a54c3c!important;border-color:#a54c3c!important}
+.st-key-rp_form [data-testid="stSlider"] [data-baseweb="slider"] > div > div {background-color:#d8ada0}
+.st-key-rp_form [role="radiogroup"] {background:#f4ece4;border-radius:8px;padding:3px;gap:3px}
+.st-key-rp_form [role="radiogroup"] :is(button,[role="radio"],label) {
+  border:1px solid transparent!important;background:#f4ece4!important;color:#4a3832!important;
+  border-radius:6px!important;box-shadow:none!important;min-height:2.18rem;
+}
+.st-key-rp_form [role="radiogroup"] :is([aria-checked="true"],[aria-pressed="true"],[aria-selected="true"],label:has(input:checked)) {
+  border-color:#d3aaa0!important;background:#fffaf4!important;color:#713b33!important;font-weight:750;
+}
+.st-key-rp_delivery [role="radiogroup"] :is([aria-checked="true"],[aria-pressed="true"],[aria-selected="true"],label:has(input:checked)) {
+  border-color:#a5bdb1!important;background:#dce9e1!important;color:#214a3c!important;
+}
+.st-key-rp_predict button {background:#a54c3c!important;border-color:#a54c3c!important;border-radius:8px!important;
+ box-shadow:0 4px 12px #7a3a3433!important}
+.st-key-rp_predict button:hover {background:#85372d!important}
+.st-key-rp_form :is(button,input):focus-visible,.rp-nav a:focus-visible {outline-color:#a54c3c}
+.rp-score {background:linear-gradient(126deg,#48242b,#682f39);border:1px solid #48242b;min-height:128px;border-radius:10px;box-shadow:none}
+.rp-score-kicker {color:#f2c6aa;font-size:.69rem;letter-spacing:.11em;font-weight:700;margin-bottom:.45rem}
+.rp-score-number {font-family:Georgia,serif;font-size:2.5rem;font-weight:normal;color:#fff7e8}
+.rp-score-number small,.rp-score-label {color:#f2d4c7}
+.rp-gauge {flex:0 0 90px}
+.rp-dial {position:relative;width:90px;height:45px}
+.rp-arc {position:absolute;inset:0;border-radius:90px 90px 0 0;
+ background:conic-gradient(from 270deg at 50% 100%,#ffc97e var(--rp-sweep),#83616a var(--rp-sweep) 180deg,transparent 180deg);
+ mask:radial-gradient(circle at 50% 100%,transparent 32px,#000 33px)}
+.rp-needle {position:absolute;bottom:0;left:calc(50% - 1.5px);width:3px;height:34px;
+ background:#ffe6ca;transform-origin:50% 100%;transform:rotate(var(--rp-needle));border-radius:3px}
+.rp-stars {color:#ffd097;min-height:1em}
+.rp-row,.rp-insights {background:#faf2e9;border-color:#e9dcd1;color:#392e29}
+.rp-insights h3 {color:#48242b}
+.rp-insights .rp-row {border-color:#e9dcd1}
+.rp-help,.rp-footer {color:#615048}
+@media(max-width:760px){[data-testid="stMainBlockContainer"]{padding-top:2.7rem}.rp-intro{padding:.98rem}}
 </style>
 """)
 
@@ -129,35 +188,28 @@ def sync_cost():
 
 
 def gauge(score):
-    import math
-
     fraction = 0 if score is None else max(0, min(1, score / 5))
-    angle = math.pi * (1 - fraction)
-    nx, ny = 44 + 31 * math.cos(angle), 44 - 31 * math.sin(angle)
     stars = "" if score is None else "★" * round(fraction * 5) + "☆" * (5 - round(fraction * 5))
+    needle = "" if score is None else '<span class="rp-needle"></span>'
     return f"""
-    <div class="rp-gauge" aria-hidden="true">
-      <svg viewBox="0 0 88 50" focusable="false">
-        <defs><linearGradient id="rp-scale"><stop stop-color="#6652ce"/><stop offset="1" stop-color="#e89251"/></linearGradient></defs>
-        <path d="M8 44a36 36 0 0 1 72 0" fill="none" stroke="#dedce5" stroke-width="8" stroke-linecap="round"/>
-        <path d="M8 44a36 36 0 0 1 72 0" pathLength="100" fill="none" stroke="url(#rp-scale)"
-          stroke-width="8" stroke-linecap="round" stroke-dasharray="{fraction*100:.2f} 100" opacity="{1 if score is not None else 0}"/>
-        <line x1="44" y1="44" x2="{nx:.2f}" y2="{ny:.2f}" stroke="#6551b8" stroke-width="4" stroke-linecap="round" opacity="{1 if score is not None else 0}"/>
-      </svg><span class="rp-stars">{stars}</span>
+    <div class="rp-gauge" aria-hidden="true" style="--rp-sweep:{fraction*180:.1f}deg;--rp-needle:{fraction*180-90:.1f}deg">
+      <div class="rp-dial"><div class="rp-arc"></div>{needle}</div>
+      <span class="rp-stars">{stars}</span>
     </div>
     """
 
 
 def insight_row(label, delta):
-    direction = "rp-up" if delta >= 0 else "rp-down"
-    return f'<div class="rp-row"><span>{escape(label)}</span><strong class="{direction}">{delta:+.2f}</strong></div>'
+    direction = "" if abs(delta) < .005 else ("rp-up" if delta > 0 else "rp-down")
+    value = "No change" if not direction else f"{delta:+.2f}"
+    return f'<div class="rp-row"><span>{escape(label)}</span><strong class="{direction}">{value}</strong></div>'
 
 
 st.html("""
 <div class="rp-header">
-  <div class="rp-brand"><span class="rp-logo" aria-hidden="true">✦</span>RatePredictr</div>
+  <div class="rp-brand"><span class="rp-logo" aria-hidden="true"><i></i></span>RatePredictr</div>
   <nav class="rp-nav" aria-label="App sections">
-    <a href="#prediction-tool">Prediction Tool</a><a href="#about-prediction">How it works</a>
+    <a href="#prediction-tool" aria-current="page">Prediction Tool</a><a href="#about-prediction">How it works</a>
   </nav>
 </div>
 """)
@@ -166,8 +218,8 @@ left, right = st.columns([2, 1], gap="medium")
 with left:
     with st.container(border=True, key="rp_form"):
         st.html("""
-        <h1 class="rp-title" id="prediction-tool">Restaurant Rating Prediction</h1>
-        <p class="rp-subtitle">Estimate a restaurant’s rating from four details.</p>
+        <div class="rp-intro"><h1 class="rp-title" id="prediction-tool">Restaurant Rating<br>Prediction</h1>
+        <p class="rp-subtitle">Estimate a restaurant’s rating from four details.</p></div>
         """)
         if "rp_cost" not in st.session_state:
             st.session_state.rp_cost = 500
@@ -175,7 +227,7 @@ with left:
         cost = st.number_input("Average Cost for Two (₹)", min_value=50, max_value=999999999,
                                step=50, key="rp_cost", on_change=sync_slider)
         st.slider("Quick cost adjustment (₹50–₹5,000)", min_value=50, max_value=5000, step=1,
-                  key="rp_slider", on_change=sync_cost)
+                  key="rp_slider", on_change=sync_cost, label_visibility="collapsed")
         booking = st.segmented_control("Table Booking Available?", ["Yes", "No"], default="No",
                                        required=True, width="stretch", key="rp_booking")
         delivery = st.segmented_control("Online Delivery Available?", ["Yes", "No"], default="Yes",
@@ -201,7 +253,7 @@ with right:
             "Inputs changed. Predict again to refresh." if result is not None else "Fill in the form and select Predict Rating.")
         st.html(f"""
         <section class="rp-score" aria-label="Prediction result" aria-live="polite">
-          <div><div class="rp-score-number">{headline}</div><div class="rp-score-label">{message}</div></div>
+          <div><div class="rp-score-kicker">MODEL ESTIMATE</div><div class="rp-score-number">{headline}</div><div class="rp-score-label">{message}</div></div>
           {gauge(score)}
         </section>
         <div class="rp-summary" aria-label="Selected inputs">
