@@ -134,14 +134,19 @@ st.html("""
 @media(prefers-reduced-motion:reduce){.rp-needle{animation:none!important}}
 @media(max-width:410px){.rp-gauge{flex-basis:104px}.rp-score-number{font-size:1.65rem}}
 
-@property --rp-sweep-angle {syntax:"<angle>";inherits:true;initial-value:0deg}
-.rp-gauge {animation-duration:950ms;animation-timing-function:cubic-bezier(.27,.68,.37,1);animation-fill-mode:backwards}
+
 .rp-arc {
- background:conic-gradient(from 270deg at 50% 100%,transparent 0deg var(--rp-sweep-angle),#e5e3eb var(--rp-sweep-angle) 180deg,transparent 180deg),
-            conic-gradient(from 270deg at 50% 100%,#6554cd,#9f65b2 62deg,#fa9c5b 145deg,#f8ad73 180deg,transparent 180deg);
+ overflow:hidden;
+ background:conic-gradient(from 270deg at 50% 100%,#6554cd,#9f65b2 62deg,#fa9c5b 145deg,#f8ad73 180deg,transparent 180deg);
 }
-.rp-needle {transform:rotate(calc(var(--rp-sweep-angle) - 90deg));animation:none}
-@media(prefers-reduced-motion:reduce){.rp-gauge{animation:none!important}}
+.rp-arc-cover {
+ position:absolute;left:0;top:0;width:100%;aspect-ratio:1;
+ background:conic-gradient(from 270deg,#e5e3eb 0deg 180deg,transparent 180deg);
+ transform:rotate(var(--rp-sweep-angle)); pointer-events:none;
+}
+.rp-needle {transform:rotate(var(--rp-needle-angle))}
+.rp-needle,.rp-arc-cover {animation-duration:950ms;animation-timing-function:cubic-bezier(.27,.68,.37,1);animation-fill-mode:backwards}
+@media(prefers-reduced-motion:reduce){.rp-needle,.rp-arc-cover{animation:none!important}}
 </style>
 """)
 
@@ -182,19 +187,24 @@ def gauge(score, previous, run):
     animated = "" if score is None else f"""
       <style>
       @keyframes rpMeter{run} {{
-        0% {{ --rp-sweep-angle: {start_deg + 90:.2f}deg }}
-        72% {{ --rp-sweep-angle: {overshoot + 90:.2f}deg }}
-        100% {{ --rp-sweep-angle: {final_deg + 90:.2f}deg }}
+        0% {{ transform: rotate({start_deg:.2f}deg) }}
+        72% {{ transform: rotate({overshoot:.2f}deg) }}
+        100% {{ transform: rotate({final_deg:.2f}deg) }}
+      }}
+      @keyframes rpArc{run} {{
+        0% {{ transform: rotate({start_deg + 90:.2f}deg) }}
+        72% {{ transform: rotate({overshoot + 90:.2f}deg) }}
+        100% {{ transform: rotate({final_deg + 90:.2f}deg) }}
       }}
       </style>"""
     return f"""
     {animated}
-    <div class="rp-gauge" aria-hidden="true" style="--rp-sweep-angle:{final_deg + 90:.2f}deg;animation-name:{"none" if score is None else f"rpMeter{run}"}">
+    <div class="rp-gauge" aria-hidden="true" style="--rp-sweep-angle:{final_deg + 90:.2f}deg;--rp-needle-angle:{final_deg:.2f}deg">
       <div class="rp-dial">
-        <span class="rp-arc"></span>
+        <span class="rp-arc"><span class="rp-arc-cover" style="animation-name:{'none' if score is None else f'rpArc{run}'}"></span></span>
         <span class="rp-tick rp-tick1"></span><span class="rp-tick rp-tick2"></span><span class="rp-tick rp-tick3"></span>
         <span class="rp-tick rp-tick4"></span><span class="rp-tick rp-tick5"></span>
-        <span class="rp-needle"></span>
+        <span class="rp-needle" style="animation-name:{'none' if score is None else f'rpMeter{run}'}"></span>
         <span class="rp-hub"></span>
       </div>
       <div class="rp-scale-labels"><span>0</span><span>5</span></div>
