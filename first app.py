@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 
-st.set_page_config(page_title="RatePredictr | Restaurant Rating Predictor", page_icon="⭐", layout="wide")
+st.set_page_config(page_title="RatePredictr | Restaurant Rating Prediction", page_icon="⭐", layout="wide")
 
 st.html("""
 <style>
@@ -133,20 +133,6 @@ st.html("""
 .rp-stars {margin-top:-.08rem;min-height:1em}
 @media(prefers-reduced-motion:reduce){.rp-needle{animation:none!important}}
 @media(max-width:410px){.rp-gauge{flex-basis:104px}.rp-score-number{font-size:1.65rem}}
-
-
-.rp-arc {
- overflow:hidden;
- background:conic-gradient(from 270deg at 50% 100%,#6554cd,#9f65b2 62deg,#fa9c5b 145deg,#f8ad73 180deg,transparent 180deg);
-}
-.rp-arc-cover {
- position:absolute;left:0;top:0;width:100%;aspect-ratio:1;
- background:conic-gradient(from 270deg,#e5e3eb 0deg 180deg,transparent 180deg);
- transform:rotate(var(--rp-sweep-angle)); pointer-events:none;
-}
-.rp-needle {transform:rotate(var(--rp-needle-angle))}
-.rp-needle,.rp-arc-cover {animation-duration:950ms;animation-timing-function:cubic-bezier(.27,.68,.37,1);animation-fill-mode:backwards}
-@media(prefers-reduced-motion:reduce){.rp-needle,.rp-arc-cover{animation:none!important}}
 </style>
 """)
 
@@ -176,6 +162,14 @@ def rating_label(score):
     return "Excellent"
 
 
+def sync_slider():
+    st.session_state.rp_slider = min(5000, max(50, st.session_state.rp_cost))
+
+
+def sync_cost():
+    st.session_state.rp_cost = st.session_state.rp_slider
+
+
 def gauge(score, previous, run):
     fraction = 0 if score is None else max(0, min(1, score / 5))
     start = 0 if previous is None else max(0, min(1, previous / 5))
@@ -186,25 +180,20 @@ def gauge(score, previous, run):
     overshoot = min(90, max(-90, final_deg + (4 if final_deg >= start_deg else -4)))
     animated = "" if score is None else f"""
       <style>
-      @keyframes rpMeter{run} {{
+      @keyframes rpNeedle{run} {{
         0% {{ transform: rotate({start_deg:.2f}deg) }}
         72% {{ transform: rotate({overshoot:.2f}deg) }}
         100% {{ transform: rotate({final_deg:.2f}deg) }}
       }}
-      @keyframes rpArc{run} {{
-        0% {{ transform: rotate({start_deg + 90:.2f}deg) }}
-        72% {{ transform: rotate({overshoot + 90:.2f}deg) }}
-        100% {{ transform: rotate({final_deg + 90:.2f}deg) }}
-      }}
       </style>"""
     return f"""
     {animated}
-    <div class="rp-gauge" aria-hidden="true" style="--rp-sweep-angle:{final_deg + 90:.2f}deg;--rp-needle-angle:{final_deg:.2f}deg">
+    <div class="rp-gauge" aria-hidden="true" style="--rp-needle:{final_deg:.2f}deg">
       <div class="rp-dial">
-        <span class="rp-arc"><span class="rp-arc-cover" style="animation-name:{'none' if score is None else f'rpArc{run}'}"></span></span>
+        <span class="rp-arc"></span>
         <span class="rp-tick rp-tick1"></span><span class="rp-tick rp-tick2"></span><span class="rp-tick rp-tick3"></span>
         <span class="rp-tick rp-tick4"></span><span class="rp-tick rp-tick5"></span>
-        <span class="rp-needle" style="animation-name:{'none' if score is None else f'rpMeter{run}'}"></span>
+        <span class="rp-needle" style="animation-name: {'none' if score is None else f'rpNeedle{run}'}"></span>
         <span class="rp-hub"></span>
       </div>
       <div class="rp-scale-labels"><span>0</span><span>5</span></div>
@@ -231,11 +220,16 @@ left, right = st.columns([2, 1], gap="medium")
 with left:
     with st.container(border=True, key="rp_form"):
         st.html("""
-        <h1 class="rp-title" id="prediction-tool">Restaurant Rating Predictor</h1>
+        <h1 class="rp-title" id="prediction-tool">Restaurant Rating Prediction</h1>
         <p class="rp-subtitle">Estimate a restaurant’s rating from four details.</p>
         """)
-        cost = st.slider("Average Cost for Two (₹)", min_value=50, max_value=5000,
-                         value=500, step=1, key="rp_cost")
+        if "rp_cost" not in st.session_state:
+            st.session_state.rp_cost = 500
+            st.session_state.rp_slider = 500
+        cost = st.number_input("Average Cost for Two (₹)", min_value=50, max_value=999999999,
+                               step=50, key="rp_cost", on_change=sync_slider)
+        st.slider("Quick cost adjustment (₹50–₹5,000)", min_value=50, max_value=5000, step=1,
+                  key="rp_slider", on_change=sync_cost, label_visibility="collapsed")
         booking = st.segmented_control("Table Booking Available?", ["Yes", "No"], default="No",
                                        required=True, width="stretch", key="rp_booking")
         delivery = st.segmented_control("Online Delivery Available?", ["Yes", "No"], default="Yes",
